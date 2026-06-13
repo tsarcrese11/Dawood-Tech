@@ -1,0 +1,34 @@
+#import all libraries
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+import numpy as np
+#Load titanic dataset +verify
+url = "https://raw.githubusercontent.com/rolandmueller/titanic/main/titanic3.csv"
+df = pd.read_csv(url)
+print(df.head())
+#Exploratory data analysis
+print(df.dtypes)
+print(df.describe())
+#find sum of missing values and quantify them
+print(df.isnull().sum())
+df = df.drop(columns=["cabin", "body", "boat"])
+df["age"] = df["age"].fillna(df["age"].median())
+#find uniquw
+print(df.nunique())
+#Data Visualization
+sns.scatterplot(data=df, x="age", y="fare", hue="survived", alpha=0.7)
+plt.title("Passenger Age vs. Ticket Fare")
+plt.show()
+sns.scatterplot(data=df, x="age", y="fare", hue="pclass", alpha=0.7)
+plt.title("Passenger Class Distribution by Age and Fare")
+plt.show()
+sns.countplot(data=df, x="survived", hue="sex")
+plt.show()
+corr = df.corr(numeric_only=True)
+sns.heatmap(corr, annot=True)
+plt.show()
+sns.histplot(data=df, x="age", hue="pclass", bins=40, alpha=0.4)
+plt.show()
+sns.histplot(data=df, x="age", hue="survived", bins=40, alpha=0.6)
+plt.show()
