@@ -1,0 +1,32 @@
+#import all libraries
+import pandas as pd
+import numpy as np
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.preprocessing import StandardScaler
+#Load titanic dataset
+url = "https://raw.githubusercontent.com/rolandmueller/titanic/main/titanic3.csv"
+df = pd.read_csv(url)
+# Impute values
+df_sklearn = df.copy()
+# Create separate imputers for numerical and categorical strategies
+num_imputer = SimpleImputer(strategy='median')
+cat_imputer = SimpleImputer(strategy='most_frequent')
+# Fit and transform
+df_sklearn['Age'] = num_imputer.fit_transform(df_sklearn[['Age']])
+df_sklearn['Embarked'] = cat_imputer.fit_transform(df_sklearn[['Embarked']])
+#Categorical Feature Encoding using one hot encoding
+encoder = OneHotEncoder(drop='first', sparse_output=False, handle_unknown='ignore')
+encoded_array = encoder.fit_transform(df[['Sex', 'Embarked', 'Pclass']])
+encoded_cols = encoder.get_feature_names_out(['Sex', 'Embarked', 'Pclass'])
+df_encoded_sklearn = pd.DataFrame(encoded_array, columns=encoded_cols, dtype=int)
+#Numerical Feature Scaling/Normalization
+features_to_scale = ['Age', 'Fare']
+scaler_std = StandardScaler()
+df_std = df.copy()
+df_std[features_to_scale] = scaler_std.fit_transform(df[features_to_scale])
+#Feature Engineering
+#Title Extraction
+df['Title'] = df['Name'].str.extract(r' ([A-Za-z]+)\.', expand=False)
+#Family Size Calculation
+df['FamilySize'] = df['SibSp'] + df['Parch'] + 1
